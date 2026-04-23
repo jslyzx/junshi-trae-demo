@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拓益患者端 - 个人中心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        .header {
+            background-color: #1890ff;
+            padding: 16px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .header .actions {
+            display: flex;
+            gap: 16px;
+        }
+        .header .actions span {
+            font-size: 18px;
+        }
+        .content {
+            padding: 16px;
+            margin-bottom: 80px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background-color: #1890ff;
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+        .user-details {
+            flex: 1;
+        }
+        .user-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .user-id {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        .menu-section {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .menu-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #333;
+        }
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+        }
+        .menu-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .menu-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background-color: #e6f7ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .menu-text {
+            font-size: 14px;
+        }
+        .menu-arrow {
+            font-size: 16px;
+            color: #999;
+        }
+        .底部导航 {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #fff;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        .导航项 {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            color: #666;
+        }
+        .导航项.active {
+            color: #1890ff;
+        }
+        .导航图标 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>个人中心</h1>
+        <div class="actions">
+            <span>...</span>
+            <span>🔔</span>
+        </div>
+    </div>
+    
+    <div class="content">
+        <div class="user-info">
+            <div class="user-avatar">
+                <img src="touxiang.png" alt="张先生" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+            </div>
+            <div class="user-details">
+                <div class="user-name">张先生</div>
+                <div class="user-id">患者ID: 20250901001</div>
+            </div>
+        </div>
+        
+        <div class="menu-section">
+            <div class="menu-title">个人信息</div>
+            <div class="menu-list">
+                <div class="menu-item">
+                    <div class="menu-item-left">
+                        <div class="menu-icon">📝</div>
+                        <div class="menu-text">基本信息</div>
+                    </div>
+                    <div class="menu-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-left">
+                        <div class="menu-icon">📅</div>
+                        <div class="menu-text">治疗记录</div>
+                    </div>
+                    <div class="menu-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-left">
+                        <div class="menu-icon">💊</div>
+                        <div class="menu-text">用药记录</div>
+                    </div>
+                    <div class="menu-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-left">
+                        <div class="menu-icon">📋</div>
+                        <div class="menu-text">检查报告</div>
+                    </div>
+                    <div class="menu-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-left">
+                        <div class="menu-icon">ℹ️</div>
+                        <div class="menu-text">知情同意</div>
+                    </div>
+                    <div class="menu-arrow">›</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="menu-section">
+            <div class="menu-title">设置</div>
+            <div class="menu-list">
+                <div class="menu-item">
+                    <div class="menu-item-left">
+                        <div class="menu-icon">🔔</div>
+                        <div class="menu-text">提醒设置</div>
+                    </div>
+                    <div class="menu-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-left">
+                        <div class="menu-icon">🔒</div>
+                        <div class="menu-text">账户安全</div>
+                    </div>
+                    <div class="menu-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-left">
+                        <div class="menu-icon">ℹ️</div>
+                        <div class="menu-text">关于我们</div>
+                    </div>
+                    <div class="menu-arrow">›</div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-left">
+                        <div class="menu-icon">📞</div>
+                        <div class="menu-text">联系客服</div>
+                    </div>
+                    <div class="menu-arrow">›</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="底部导航">
+        <div class="导航项">
+            <div class="导航图标">🏠</div>
+            <div>首页</div>
+        </div>
+        <div class="导航项">
+            <div class="导航图标">📚</div>
+            <div>患者教育</div>
+        </div>
+        <div class="导航项">
+            <div class="导航图标">💬</div>
+            <div>咨询</div>
+        </div>
+        <div class="导航项">
+            <div class="导航图标">📢</div>
+            <div>消息</div>
+        </div>
+        <div class="导航项 active">
+            <div class="导航图标">👤</div>
+            <div>我的</div>
+        </div>
+    </div>
+    
+    <script>
+        // 导航项点击事件
+        const navItems = document.querySelectorAll('.导航项');
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                // 移除所有导航项的active类
+                navItems.forEach(nav => nav.classList.remove('active'));
+                // 为当前点击的导航项添加active类
+                this.classList.add('active');
+                
+                // 根据导航项文本跳转到对应页面
+                const text = this.querySelector('div:last-child').textContent;
+                navigateTo(getPageUrl(text));
+            });
+        });
+        
+        // 获取页面URL
+        function getPageUrl(text) {
+            switch(text) {
+                case '首页': return 'index.html';
+                case '患者教育': return 'education.html';
+                case '咨询': return 'consult.html';
+                case '消息': return 'message.html';
+                case '我的': return 'profile.html';
+                default: return 'index.html';
+            }
+        }
+        
+        // 页面跳转函数
+        function navigateTo(url) {
+            console.log('跳转到: ' + url);
+            window.location.href = url;
+        }
+        
+        // 为菜单项添加点击事件
+        const menuItems = document.querySelectorAll('.menu-item');
+        menuItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const text = this.querySelector('.menu-text').textContent;
+                console.log('点击菜单: ' + text);
+                // 实际应用中可以跳转到对应功能页面
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>回流提醒报告 - 特瑞普利单抗（拓益）医生端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        /* 顶部导航栏 */
+        .header {
+            background-color: #7b68ee;
+            color: white;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header .back-btn {
+            margin-right: 16px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        /* 统计信息区域 */
+        .stats-section {
+            background-color: white;
+            margin: 12px 16px;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .stats-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        
+        .stats-grid {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #7b68ee;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* 回流提醒列表 */
+        .reminder-section {
+            background-color: white;
+            margin: 12px 16px;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #fa8c16;
+            margin-right: 8px;
+        }
+        
+        /* 提醒项 */
+        .reminder-item {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #f0f0f0;
+            position: relative;
+        }
+        
+        .reminder-item.unprocessed {
+            border-left: 4px solid #ff4d4f;
+            background-color: #fff1f0;
+        }
+        
+        .reminder-item.processed {
+            border-left: 4px solid #52c41a;
+            background-color: #f6ffed;
+        }
+        
+        .reminder-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        
+        .patient-info {
+            flex: 1;
+        }
+        
+        .patient-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .patient-detail {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .reminder-time {
+            font-size: 12px;
+            color: #999;
+            text-align: right;
+        }
+        
+        .reminder-reason {
+            margin-bottom: 12px;
+        }
+        
+        .reason-title {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+        
+        .reason-content {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .reminder-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .status-label {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .status-value {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-unprocessed {
+            background-color: #fff1f0;
+            color: #ff4d4f;
+        }
+        
+        .status-processed {
+            background-color: #f6ffed;
+            color: #52c41a;
+        }
+        
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid #f0f0f0;
+            z-index: 99;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #999;
+            text-decoration: none;
+        }
+        
+        .nav-item.active {
+            color: #7b68ee;
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-label {
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="back-btn" onclick="window.location.href='doctor-app.html'">←</div>
+        <div>回流提醒报告</div>
+    </div>
+    
+    <!-- 统计信息区域 -->
+    <div class="stats-section">
+        <div class="stats-title">提醒统计</div>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-value">12</div>
+                <div class="stat-label">总提醒数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">5</div>
+                <div class="stat-label">未处理</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">7</div>
+                <div class="stat-label">已处理</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 回流提醒列表 -->
+    <div class="reminder-section">
+        <div class="section-title">回流提醒事件</div>
+        
+        <!-- 未处理提醒 -->
+        <div class="reminder-item unprocessed">
+            <div class="reminder-header">
+                <div class="patient-info">
+                    <div class="patient-name">张三</div>
+                    <div class="patient-detail">男 | 65岁 | 肺腺癌</div>
+                </div>
+                <div class="reminder-time">2026-03-20 10:30</div>
+            </div>
+            <div class="reminder-reason">
+                <div class="reason-title">回流原因</div>
+                <div class="reason-content">症状加重：患者报告咳嗽加重，伴有胸痛</div>
+            </div>
+            <div class="reminder-status">
+                <div class="status-label">处理状态</div>
+                <span class="status-value status-unprocessed">未处理</span>
+            </div>
+        </div>
+        
+        <div class="reminder-item unprocessed">
+            <div class="reminder-header">
+                <div class="patient-info">
+                    <div class="patient-name">李四</div>
+                    <div class="patient-detail">女 | 58岁 | 黑色素瘤</div>
+                </div>
+                <div class="reminder-time">2026-03-19 16:45</div>
+            </div>
+            <div class="reminder-reason">
+                <div class="reason-title">回流原因</div>
+                <div class="reason-content">疑似严重不良反应：患者出现3级皮疹</div>
+            </div>
+            <div class="reminder-status">
+                <div class="status-label">处理状态</div>
+                <span class="status-value status-unprocessed">未处理</span>
+            </div>
+        </div>
+        
+        <div class="reminder-item unprocessed">
+            <div class="reminder-header">
+                <div class="patient-info">
+                    <div class="patient-name">王五</div>
+                    <div class="patient-detail">男 | 72岁 | 食管癌</div>
+                </div>
+                <div class="reminder-time">2026-03-18 09:20</div>
+            </div>
+            <div class="reminder-reason">
+                <div class="reason-title">回流原因</div>
+                <div class="reason-content">连续漏药：患者连续2次未按时用药</div>
+            </div>
+            <div class="reminder-status">
+                <div class="status-label">处理状态</div>
+                <span class="status-value status-unprocessed">未处理</span>
+            </div>
+        </div>
+        
+        <!-- 已处理提醒 -->
+        <div class="reminder-item processed">
+            <div class="reminder-header">
+                <div class="patient-info">
+                    <div class="patient-name">赵六</div>
+                    <div class="patient-detail">男 | 60岁 | 肾癌</div>
+                </div>
+                <div class="reminder-time">2026-03-17 14:15</div>
+            </div>
+            <div class="reminder-reason">
+                <div class="reason-title">回流原因</div>
+                <div class="reason-content">超预期的周期未复诊：患者超过3周未复诊</div>
+            </div>
+            <div class="reminder-status">
+                <div class="status-label">处理状态</div>
+                <span class="status-value status-processed">已处理</span>
+            </div>
+        </div>
+        
+        <div class="reminder-item processed">
+            <div class="reminder-header">
+                <div class="patient-info">
+                    <div class="patient-name">孙七</div>
+                    <div class="patient-detail">女 | 55岁 | 淋巴瘤</div>
+                </div>
+                <div class="reminder-time">2026-03-16 11:00</div>
+            </div>
+            <div class="reminder-reason">
+                <div class="reason-title">回流原因</div>
+                <div class="reason-content">医保资格变化导致停药风险：患者医保状态变更</div>
+            </div>
+            <div class="reminder-status">
+                <div class="status-label">处理状态</div>
+                <span class="status-value status-processed">已处理</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 底部导航栏 -->
+    <div class="bottom-nav">
+        <a href="doctor-app.html" class="nav-item">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">首页</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">👥</div>
+            <div class="nav-label">患者</div>
+        </a>
+        <a href="report.html" class="nav-item active">
+            <div class="nav-icon">📋</div>
+            <div class="nav-label">报告</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">👤</div>
+            <div class="nav-label">我的</div>
+        </a>
+    </div>
+</body>
+</html>

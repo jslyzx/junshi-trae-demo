@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>患者关爱医生端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        /* 顶部导航栏 */
+        .header {
+            background-color: #7b68ee;
+            color: white;
+            padding: 16px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        /* 顶部用户信息栏 */
+        .user-bar {
+            background-color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .user-bar .title {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .user-bar .actions {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-bar .actions .icon {
+            margin-left: 16px;
+            font-size: 18px;
+        }
+        
+        /* 欢迎区域 */
+        .welcome-section {
+            background: linear-gradient(135deg, #e6e1ff, #f0eaff);
+            padding: 20px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .welcome-content {
+            flex: 1;
+        }
+        
+        .welcome-content h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .welcome-content p {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .doctor-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #7b68ee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        /* 统计数据区域 */
+        .stats-section {
+            background-color: white;
+            margin: 12px 16px;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .stats-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .stats-title .question-icon {
+            margin-left: 8px;
+            font-size: 14px;
+            color: #999;
+        }
+        
+        .stats-grid {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* 待办事项区域 */
+        .todo-section {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .todo-item {
+            flex: 1;
+            background-color: #e6f7ff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-right: 8px;
+        }
+        
+        .todo-item:last-child {
+            margin-right: 0;
+            background-color: #f6ffed;
+        }
+        
+        .todo-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        
+        .todo-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        /* 患者类型分布 */
+        .patient-type-section {
+            margin-bottom: 20px;
+        }
+        
+        .patient-type-grid {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .patient-type-item {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            background-color: #f5f7fa;
+            border-radius: 8px;
+            margin-right: 8px;
+        }
+        
+        .patient-type-item:last-child {
+            margin-right: 0;
+        }
+        
+        .patient-type-name {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        
+        .patient-type-count {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .patient-type-count.urgent {
+            color: #ff4d4f;
+        }
+        
+        /* 重点关注按钮 */
+        .focus-btn {
+            display: block;
+            width: 100%;
+            background-color: #7b68ee;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            margin-bottom: 16px;
+        }
+        
+        /* 患者信息区域 */
+        .patient-info-section {
+            background-color: white;
+            margin: 12px 16px;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .section-title .more {
+            font-size: 12px;
+            color: #7b68ee;
+        }
+        
+        /* 患者列表 */
+        .patient-list {
+            margin-bottom: 20px;
+        }
+        
+        .patient-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+        
+        .patient-item:hover {
+            background-color: #f5f7fa;
+        }
+        
+        .patient-item:last-child {
+            border-bottom: none;
+        }
+        
+        .patient-info {
+            flex: 1;
+        }
+        
+        .patient-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .patient-detail {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .patient-status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-normal {
+            background-color: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .status-attention {
+            background-color: #fff2e8;
+            color: #fa8c16;
+        }
+        
+        .status-urgent {
+            background-color: #fff1f0;
+            color: #ff4d4f;
+        }
+        
+        /* AE报告区域 */
+        .ae-report-section {
+            background-color: white;
+            margin: 12px 16px;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .ae-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .ae-item:last-child {
+            border-bottom: none;
+        }
+        
+        .ae-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .ae-patient {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .ae-grade {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .grade-1 {
+            background-color: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .grade-2 {
+            background-color: #fffbe6;
+            color: #faad14;
+        }
+        
+        .grade-3 {
+            background-color: #fff2e8;
+            color: #fa8c16;
+        }
+        
+        .grade-4 {
+            background-color: #fff1f0;
+            color: #ff4d4f;
+        }
+        
+        .ae-detail {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+        }
+        
+        /* 随访信息区域 */
+        .follow-up-section {
+            background-color: white;
+            margin: 12px 16px 32px;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .follow-up-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .follow-up-item:last-child {
+            border-bottom: none;
+        }
+        
+        .follow-up-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .follow-up-patient {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .follow-up-date {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .follow-up-status {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid #f0f0f0;
+            z-index: 99;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #999;
+            text-decoration: none;
+        }
+        
+        .nav-item.active {
+            color: #7b68ee;
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-label {
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        患者关爱项目医生端
+    </div>
+    
+    <!-- 欢迎区域 -->
+    <div class="welcome-section">
+        <div class="welcome-content">
+            <h2>张医生，您好！</h2>
+            <p>您已加入关爱项目 12 天</p>
+        </div>
+        <div class="doctor-avatar">李</div>
+    </div>
+    
+    <!-- 统计数据区域 -->
+    <div class="stats-section">
+        <div class="stats-title">
+            患者入组情况
+            <span class="question-icon">？</span>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-value">37</div>
+                <div class="stat-label">在组患者（人）</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">38</div>
+                <div class="stat-label">累计患者（人）</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">3</div>
+                <div class="stat-label">重点关注（人）</div>
+            </div>
+        </div>
+        
+        <div class="todo-section">
+            <div class="todo-item">
+                <div class="todo-title">待办事项</div>
+                <div class="todo-value">0</div>
+            </div>
+            <div class="todo-item">
+                <div class="todo-title">近14天复诊</div>
+                <div class="todo-value">0</div>
+            </div>
+        </div>
+        
+        <div class="patient-type-section">
+            <div class="stats-title">患者类型分布</div>
+            <div class="patient-type-grid">
+                <div class="patient-type-item">
+                    <div class="patient-type-name">初治</div>
+                    <div class="patient-type-count">12</div>
+                </div>
+                <div class="patient-type-item">
+                    <div class="patient-type-name">复发难治</div>
+                    <div class="patient-type-count">23</div>
+                </div>
+                <div class="patient-type-item">
+                    <div class="patient-type-name">未分类</div>
+                    <div class="patient-type-count urgent">2</div>
+                </div>
+            </div>
+        </div>
+        
+        <a href="#" class="focus-btn">重点关注</a>
+    </div>
+    
+    <!-- 患者信息区域 -->
+    <div class="patient-info-section">
+        <div class="section-title">
+            <span>患者列表</span>
+            <span class="more">查看全部</span>
+        </div>
+        <div class="patient-list">
+            <div class="patient-item">
+                <div class="patient-info">
+                    <div class="patient-name">张三</div>
+                    <div class="patient-detail">男 | 65岁 | 肺腺癌</div>
+                </div>
+                <span class="patient-status status-normal">稳定</span>
+            </div>
+            <div class="patient-item">
+                <div class="patient-info">
+                    <div class="patient-name">李四</div>
+                    <div class="patient-detail">女 | 58岁 | 黑色素瘤</div>
+                </div>
+                <span class="patient-status status-attention">需关注</span>
+            </div>
+            <div class="patient-item">
+                <div class="patient-info">
+                    <div class="patient-name">王五</div>
+                    <div class="patient-detail">男 | 72岁 | 食管癌</div>
+                </div>
+                <span class="patient-status status-urgent">紧急</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AE报告区域 -->
+    <div class="ae-report-section">
+        <div class="section-title">
+            <span>患者AE报告</span>
+            <span class="more">查看全部</span>
+        </div>
+        <div class="ae-list">
+            <div class="ae-item">
+                <div class="ae-header">
+                    <div class="ae-patient">张三</div>
+                    <span class="ae-grade grade-2">2级</span>
+                </div>
+                <div class="ae-detail">
+                    皮疹：躯干及四肢散在红色丘疹，伴轻度瘙痒
+                </div>
+            </div>
+            <div class="ae-item">
+                <div class="ae-header">
+                    <div class="ae-patient">李四</div>
+                    <span class="ae-grade grade-1">1级</span>
+                </div>
+                <div class="ae-detail">
+                    乏力：轻度疲劳感，不影响日常活动
+                </div>
+            </div>
+            <div class="ae-item">
+                <div class="ae-header">
+                    <div class="ae-patient">王五</div>
+                    <span class="ae-grade grade-3">3级</span>
+                </div>
+                <div class="ae-detail">
+                    腹泻：每日6-8次，伴轻度脱水
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 随访信息区域 -->
+    <div class="follow-up-section">
+        <div class="section-title">
+            <span>患者随访信息</span>
+            <span class="more">查看全部</span>
+        </div>
+        <div class="follow-up-list">
+            <div class="follow-up-item">
+                <div class="follow-up-header">
+                    <div class="follow-up-patient">张三</div>
+                    <div class="follow-up-date">2026-03-15</div>
+                </div>
+                <div class="follow-up-status">
+                    已完成：常规随访，病情稳定
+                </div>
+            </div>
+            <div class="follow-up-item">
+                <div class="follow-up-header">
+                    <div class="follow-up-patient">李四</div>
+                    <div class="follow-up-date">2026-03-18</div>
+                </div>
+                <div class="follow-up-status">
+                    待完成：需要进行疗效评估
+                </div>
+            </div>
+            <div class="follow-up-item">
+                <div class="follow-up-header">
+                    <div class="follow-up-patient">王五</div>
+                    <div class="follow-up-date">2026-03-20</div>
+                </div>
+                <div class="follow-up-status">
+                    待完成：需要处理AE不良反应
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 底部导航栏 -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">首页</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">👥</div>
+            <div class="nav-label">患者</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">📋</div>
+            <div class="nav-label">报告</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">👤</div>
+            <div class="nav-label">我的</div>
+        </a>
+    </div>
+    
+    <script>
+        // 为患者列表项添加点击事件
+        document.querySelectorAll('.patient-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const patientName = this.querySelector('.patient-name').textContent;
+                window.location.href = `patient-detail.html?name=${encodeURIComponent(patientName)}`;
+            });
+        });
+    </script>
+</body>
+</html>

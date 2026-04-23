@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>患者详情 - 特瑞普利单抗（拓益）医生端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        /* 顶部导航栏 */
+        .header {
+            background-color: #7b68ee;
+            color: white;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header .back-btn {
+            margin-right: 16px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        /* 患者基本信息区域 */
+        .patient-basic-info {
+            background: linear-gradient(135deg, #7b68ee, #9d8eff);
+            color: white;
+            margin: 12px 16px;
+            border-radius: 12px;
+            padding: 20px 16px;
+            box-shadow: 0 4px 12px rgba(123, 104, 238, 0.3);
+        }
+        
+        .patient-name {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 4px;
+        }
+        
+        .info-value {
+            font-size: 14px;
+            color: white;
+            font-weight: 500;
+        }
+        
+        /* 历史信息区域 */
+        .history-section {
+            background-color: white;
+            margin: 12px 16px;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 处方信息模块 */
+        .prescription-section {
+            border-left: 4px solid #52c41a;
+        }
+        
+        /* 随访信息模块 */
+        .follow-up-section {
+            border-left: 4px solid #1890ff;
+        }
+        
+        /* AE上报信息模块 */
+        .ae-section {
+            border-left: 4px solid #fa8c16;
+        }
+        
+        /* 项目流程模块 */
+        .process-section {
+            border-left: 4px solid #7b68ee;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .prescription-section .section-title::before {
+            background-color: #52c41a;
+        }
+        
+        .follow-up-section .section-title::before {
+            background-color: #1890ff;
+        }
+        
+        .ae-section .section-title::before {
+            background-color: #fa8c16;
+        }
+        
+        .process-section .section-title::before {
+            background-color: #7b68ee;
+        }
+        
+        /* 流程瀑布流 */
+        .process-flow {
+            position: relative;
+        }
+        
+        .process-flow::before {
+            content: '';
+            position: absolute;
+            left: 19px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e8e8e8;
+        }
+        
+        .process-item {
+            display: flex;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .process-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .process-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            margin-right: 16px;
+            z-index: 1;
+        }
+        
+        .process-item.completed .process-icon {
+            background-color: #52c41a;
+            color: white;
+        }
+        
+        .process-item.pending .process-icon {
+            background-color: #faad14;
+            color: white;
+        }
+        
+        .process-item.normal .process-icon {
+            background-color: #1890ff;
+            color: white;
+        }
+        
+        .process-content {
+            flex: 1;
+            background-color: #f5f7fa;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        
+        .process-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .process-status {
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .process-item.completed .process-status {
+            color: #52c41a;
+        }
+        
+        .process-item.pending .process-status {
+            color: #faad14;
+        }
+        
+        .process-item.normal .process-status {
+            color: #1890ff;
+        }
+        
+        .process-time {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        /* 处方信息 */
+        .prescription-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .prescription-item:last-child {
+            border-bottom: none;
+        }
+        
+        .prescription-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .prescription-date {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .prescription-drug {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .prescription-detail {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* 随访信息 */
+        .follow-up-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .follow-up-item:last-child {
+            border-bottom: none;
+        }
+        
+        .follow-up-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .follow-up-date {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .follow-up-status {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-completed {
+            background-color: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .status-pending {
+            background-color: #fffbe6;
+            color: #faad14;
+        }
+        
+        .follow-up-content {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* AE上报信息 */
+        .ae-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .ae-item:last-child {
+            border-bottom: none;
+        }
+        
+        .ae-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .ae-date {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .ae-grade {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .grade-1 {
+            background-color: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .grade-2 {
+            background-color: #fffbe6;
+            color: #faad14;
+        }
+        
+        .grade-3 {
+            background-color: #fff2e8;
+            color: #fa8c16;
+        }
+        
+        .grade-4 {
+            background-color: #fff1f0;
+            color: #ff4d4f;
+        }
+        
+        .ae-detail {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+        }
+        
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid #f0f0f0;
+            z-index: 99;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #999;
+            text-decoration: none;
+        }
+        
+        .nav-item.active {
+            color: #7b68ee;
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-label {
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="back-btn" onclick="window.history.back()">←</div>
+        <div>患者详情</div>
+    </div>
+    
+    <!-- 患者基本信息区域 -->
+    <div class="patient-basic-info">
+        <div class="patient-name">张三</div>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">手机号</div>
+                <div class="info-value">138****1234</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">疾病名称</div>
+                <div class="info-value">肺腺癌</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">入组时间</div>
+                <div class="info-value">2025-12-15</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">项目专员</div>
+                <div class="info-value">王药师</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 项目流程节点 -->
+    <div class="history-section process-section">
+        <div class="section-title">项目流程节点</div>
+        <div class="process-flow">
+            <!-- 首次周期 -->
+            <div class="process-item completed">
+                <div class="process-icon">1</div>
+                <div class="process-content">
+                    <div class="process-title">首次周期</div>
+                    <div class="process-status">已完成</div>
+                    <div class="process-time">2025-12-15</div>
+                </div>
+            </div>
+            
+            <!-- 第一次复诊 -->
+            <div class="process-item completed">
+                <div class="process-icon">2</div>
+                <div class="process-content">
+                    <div class="process-title">第一次复诊</div>
+                    <div class="process-status">已完成</div>
+                    <div class="process-time">2026-01-05</div>
+                </div>
+            </div>
+            
+            <!-- 第二次复诊 -->
+            <div class="process-item completed">
+                <div class="process-icon">3</div>
+                <div class="process-content">
+                    <div class="process-title">第二次复诊</div>
+                    <div class="process-status">已完成</div>
+                    <div class="process-time">2026-02-01</div>
+                </div>
+            </div>
+            
+            <!-- 第三次复诊 -->
+            <div class="process-item pending">
+                <div class="process-icon">4</div>
+                <div class="process-content">
+                    <div class="process-title">第三次复诊</div>
+                    <div class="process-status">待完成</div>
+                    <div class="process-time">2026-03-01</div>
+                </div>
+            </div>
+            
+            <!-- 失访状态 -->
+            <div class="process-item normal">
+                <div class="process-icon">5</div>
+                <div class="process-content">
+                    <div class="process-title">失访状态</div>
+                    <div class="process-status">未失访</div>
+                    <div class="process-time">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 历史处方信息 -->
+    <div class="history-section prescription-section">
+        <div class="section-title">历史处方信息</div>
+        <div class="prescription-list">
+            <div class="prescription-item">
+                <div class="prescription-header">
+                    <div class="prescription-date">2026-03-10</div>
+                </div>
+                <div class="prescription-drug">特瑞普利单抗注射液（拓益）</div>
+                <div class="prescription-detail">规格：240mg/瓶 × 1瓶</div>
+                <div class="prescription-detail">用法：静脉输注，每3周一次</div>
+            </div>
+            <div class="prescription-item">
+                <div class="prescription-header">
+                    <div class="prescription-date">2026-02-20</div>
+                </div>
+                <div class="prescription-drug">特瑞普利单抗注射液（拓益）</div>
+                <div class="prescription-detail">规格：240mg/瓶 × 1瓶</div>
+                <div class="prescription-detail">用法：静脉输注，每3周一次</div>
+            </div>
+            <div class="prescription-item">
+                <div class="prescription-header">
+                    <div class="prescription-date">2026-02-01</div>
+                </div>
+                <div class="prescription-drug">特瑞普利单抗注射液（拓益）</div>
+                <div class="prescription-detail">规格：240mg/瓶 × 1瓶</div>
+                <div class="prescription-detail">用法：静脉输注，每3周一次</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 历史随访信息 -->
+    <div class="history-section follow-up-section">
+        <div class="section-title">历史随访信息</div>
+        <div class="follow-up-list">
+            <div class="follow-up-item">
+                <div class="follow-up-header">
+                    <div class="follow-up-date">2026-03-15</div>
+                    <span class="follow-up-status status-completed">已完成</span>
+                </div>
+                <div class="follow-up-content">
+                    常规随访，病情稳定，无明显不良反应
+                </div>
+            </div>
+            <div class="follow-up-item">
+                <div class="follow-up-header">
+                    <div class="follow-up-date">2026-02-28</div>
+                    <span class="follow-up-status status-completed">已完成</span>
+                </div>
+                <div class="follow-up-content">
+                    疗效评估，肿瘤缩小30%，继续原方案治疗
+                </div>
+            </div>
+            <div class="follow-up-item">
+                <div class="follow-up-header">
+                    <div class="follow-up-date">2026-02-14</div>
+                    <span class="follow-up-status status-completed">已完成</span>
+                </div>
+                <div class="follow-up-content">
+                    常规随访，出现轻度皮疹，给予对症处理
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 历史AE上报信息 -->
+    <div class="history-section ae-section">
+        <div class="section-title">历史AE上报信息</div>
+        <div class="ae-list">
+            <div class="ae-item">
+                <div class="ae-header">
+                    <div class="ae-date">2026-02-14</div>
+                    <span class="ae-grade grade-2">2级</span>
+                </div>
+                <div class="ae-detail">
+                    皮疹：躯干及四肢散在红色丘疹，伴轻度瘙痒
+                </div>
+            </div>
+            <div class="ae-item">
+                <div class="ae-header">
+                    <div class="ae-date">2026-01-20</div>
+                    <span class="ae-grade grade-1">1级</span>
+                </div>
+                <div class="ae-detail">
+                    乏力：轻度疲劳感，不影响日常活动
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 底部导航栏 -->
+    <div class="bottom-nav">
+        <a href="doctor-app.html" class="nav-item">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">首页</div>
+        </a>
+        <a href="#" class="nav-item active">
+            <div class="nav-icon">👥</div>
+            <div class="nav-label">患者</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">📋</div>
+            <div class="nav-label">报告</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">👤</div>
+            <div class="nav-label">我的</div>
+        </a>
+    </div>
+    
+    <script>
+        // 获取URL参数中的患者姓名
+        function getParameterByName(name) {
+            const url = new URL(window.location.href);
+            return url.searchParams.get(name);
+        }
+        
+        // 可以根据患者姓名加载不同的患者信息
+        const patientName = getParameterByName('name');
+        if (patientName) {
+            document.querySelector('.patient-name').textContent = patientName;
+            // 这里可以根据患者姓名动态加载其他信息
+        }
+    </script>
+</body>
+</html>

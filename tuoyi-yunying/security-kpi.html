@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安全KPI - 药品拓益患者关爱运营平台</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f0f2f5;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        /* 左侧菜单 */
+        .sidebar {
+            width: 220px;
+            background-color: #1f2937;
+            color: white;
+            padding: 20px 0;
+        }
+        
+        .logo {
+            padding: 0 20px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border-bottom: 1px solid #374151;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            margin-top: 20px;
+        }
+        
+        .nav-menu li {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-menu li:hover {
+            background-color: #374151;
+        }
+        
+        .nav-menu li.active {
+            background-color: #3b82f6;
+        }
+        
+        .nav-menu li .sub-menu {
+            list-style: none;
+            margin-top: 10px;
+            padding-left: 20px;
+            display: none;
+        }
+        
+        .nav-menu li .sub-menu li {
+            padding: 8px 0;
+        }
+        
+        /* 右侧内容 */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .header {
+            background-color: white;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            color: #374151;
+        }
+        
+        .date-info {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        /* 数据卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+        
+        .stat-card h3 {
+            font-size: 16px;
+            color: #64748b;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #3b82f6;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+        
+        .stat-card .change {
+            font-size: 14px;
+        }
+        
+        .stat-card .change.positive {
+            color: #10b981;
+        }
+        
+        .stat-card .change.negative {
+            color: #ef4444;
+        }
+        
+        /* 第一排卡片样式 */
+        .stat-card.row-1 {
+            background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .stat-card.row-1 .value {
+            color: #3b82f6;
+        }
+        
+        /* 第二排卡片样式 */
+        .stat-card.row-2 {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+            border-left: 4px solid #10b981;
+        }
+        
+        .stat-card.row-2 .value {
+            color: #10b981;
+        }
+        
+        /* 图表区域 */
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .chart-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-container h3 {
+            font-size: 14px;
+            color: #374151;
+            margin-bottom: 20px;
+        }
+        
+        .chart {
+            height: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧菜单 -->
+        <div class="sidebar">
+            <div class="logo">患者关爱运营平台</div>
+            <ul class="nav-menu">
+                <li><a href="index.html" style="color: white; text-decoration: none;">首页</a></li>
+                <li>
+                    <a href="kpi.html" style="color: white; text-decoration: none;">业务KPI</a>
+                </li>
+                <li>
+                    <a href="service-kpi.html" style="color: white; text-decoration: none;">服务KPI</a>
+                </li>
+                <li>
+                    <a href="compliance-kpi.html" style="color: white; text-decoration: none;">合规KPI</a>
+                </li>
+                <li class="active">
+                    <a href="security-kpi.html" style="color: white; text-decoration: none;">安全KPI</a>
+                </li>
+                <li>
+                    医生授权
+                </li>
+                <li>
+                    患者授权
+                </li>
+                <li>用户权限</li>
+                <li>基础数据</li>
+            </ul>
+        </div>
+        
+        <!-- 右侧内容 -->
+        <div class="content">
+            <div class="header">
+                <h1>安全KPI</h1>
+                <div class="date-info">今日实时数据 2026-03-19</div>
+            </div>
+            
+            <div class="main-content">
+                <!-- 数据卡片 -->
+                <div class="stats-grid">
+                    <div class="stat-card row-1">
+                        <h3>AE识别记录完整程度</h3>
+                        <div class="value">95.8%</div>
+                        <div class="change positive">环比 +0.5%</div>
+                    </div>
+                    <div class="stat-card row-1">
+                        <h3>AE上报的时效达成率</h3>
+                        <div class="value">92.3%</div>
+                        <div class="change positive">环比 +1.2%</div>
+                    </div>
+                    <div class="stat-card row-1">
+                        <h3>红灯患者回流时效</h3>
+                        <div class="value">48小时</div>
+                        <div class="change positive">环比 -6小时</div>
+                    </div>
+                    <div class="stat-card row-2">
+                        <h3>黄灯患者的跟进时效</h3>
+                        <div class="value">72小时</div>
+                        <div class="change positive">环比 -4小时</div>
+                    </div>
+                    <div class="stat-card row-2">
+                        <h3>PV一致性核查通过率</h3>
+                        <div class="value">98.6%</div>
+                        <div class="change positive">环比 +0.3%</div>
+                    </div>
+                </div>
+                
+                <!-- 趋势图区域 -->
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <h3>AE识别记录完整程度趋势</h3>
+                        <div class="chart" id="aeCompleteChart"></div>
+                    </div>
+                    <div class="chart-container">
+                        <h3>AE上报的时效达成率趋势</h3>
+                        <div class="chart" id="aeReportChart"></div>
+                    </div>
+                    <div class="chart-container">
+                        <h3>红灯患者回流时效趋势</h3>
+                        <div class="chart" id="redPatientChart"></div>
+                    </div>
+                    <div class="chart-container">
+                        <h3>黄灯患者的跟进时效趋势</h3>
+                        <div class="chart" id="yellowPatientChart"></div>
+                    </div>
+                    <div class="chart-container">
+                        <h3>PV一致性核查通过率趋势</h3>
+                        <div class="chart" id="pvCheckChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 初始化AE识别记录完整程度趋势图
+        const aeCompleteChart = echarts.init(document.getElementById('aeCompleteChart'));
+        const aeCompleteOption = {
+            tooltip: {
+                trigger: 'axis'
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+            },
+            yAxis: {
+                type: 'value',
+                axisLabel: {
+                    formatter: '{value}%'
+                }
+            },
+            series: [{
+                data: [90.5, 91.2, 91.8, 92.5, 93.0, 93.5, 94.2, 94.8, 95.2, 95.5, 95.6, 95.8],
+                type: 'line',
+                smooth: true,
+                itemStyle: {
+                    color: '#3b82f6'
+                },
+                areaStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+                        offset: 0,
+                        color: 'rgba(59, 130, 246, 0.3)'
+                    }, {
+                        offset: 1,
+                        color: 'rgba(59, 130, 246, 0.1)'
+                    }])
+                }
+            }]
+        };
+        aeCompleteChart.setOption(aeCompleteOption);
+        
+        // 初始化AE上报的时效达成率趋势图
+        const aeReportChart = echarts.init(document.getElementById('aeReportChart'));
+        const aeReportOption = {
+            tooltip: {
+                trigger: 'axis'
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+            },
+            yAxis: {
+                type: 'value',
+                axisLabel: {
+                    formatter: '{value}%'
+                }
+            },
+            series: [{
+                data: [85.2, 86.5, 87.8, 88.9, 90.1, 90.5, 91.0, 91.5, 91.8, 92.0, 92.2, 92.3],
+                type: 'bar',
+                itemStyle: {
+                    color: '#10b981',
+                    borderRadius: [4, 4, 0, 0]
+                },
+                barWidth: '40%'
+            }]
+        };
+        aeReportChart.setOption(aeReportOption);
+        
+        // 初始化红灯患者回流时效趋势图
+        const redPatientChart = echarts.init(document.getElementById('redPatientChart'));
+        const redPatientOption = {
+            tooltip: {
+                trigger: 'axis'
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+            },
+            yAxis: {
+                type: 'value',
+                axisLabel: {
+                    formatter: '{value}小时'
+                }
+            },
+            series: [{
+                data: [72, 68, 64, 60, 58, 56, 54, 52, 50, 49, 48, 48],
+                type: 'line',
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 8,
+                itemStyle: {
+                    color: '#ef4444'
+                },
+                lineStyle: {
+                    width: 3
+                }
+            }]
+        };
+        redPatientChart.setOption(redPatientOption);
+        
+        // 初始化黄灯患者的跟进时效趋势图
+        const yellowPatientChart = echarts.init(document.getElementById('yellowPatientChart'));
+        const yellowPatientOption = {
+            tooltip: {
+                trigger: 'axis'
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+            },
+            yAxis: {
+                type: 'value',
+                axisLabel: {
+                    formatter: '{value}小时'
+                }
+            },
+            series: [{
+                data: [96, 92, 88, 84, 82, 80, 78, 76, 75, 74, 73, 72],
+                type: 'bar',
+                itemStyle: {
+                    color: function(params) {
+                        const colorList = ['#f59e0b', '#fbbf24', '#fcd34d', '#fde68a', '#fef3c7', '#ffffff', '#f0fdf4', '#dcfce7', '#bbf7d0', '#86efac', '#4ade80', '#22c55e'];
+                        return colorList[params.dataIndex];
+                    },
+                    borderRadius: [4, 4, 0, 0]
+                },
+                barWidth: '40%'
+            }]
+        };
+        yellowPatientChart.setOption(yellowPatientOption);
+        
+        // 初始化PV一致性核查通过率趋势图
+        const pvCheckChart = echarts.init(document.getElementById('pvCheckChart'));
+        const pvCheckOption = {
+            tooltip: {
+                trigger: 'axis'
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+            },
+            yAxis: {
+                type: 'value',
+                axisLabel: {
+                    formatter: '{value}%'
+                }
+            },
+            series: [{
+                data: [96.2, 96.5, 96.8, 97.0, 97.3, 97.6, 97.8, 98.0, 98.2, 98.3, 98.5, 98.6],
+                type: 'line',
+                smooth: true,
+                symbol: 'rect',
+                symbolSize: 6,
+                itemStyle: {
+                    color: '#8b5cf6'
+                },
+                lineStyle: {
+                    width: 2,
+                    type: 'dashed'
+                }
+            }]
+        };
+        pvCheckChart.setOption(pvCheckOption);
+        
+        // 响应式调整
+        window.addEventListener('resize', function() {
+            aeCompleteChart.resize();
+            aeReportChart.resize();
+            redPatientChart.resize();
+            yellowPatientChart.resize();
+            pvCheckChart.resize();
+        });
+    </script>
+</body>
+</html>
